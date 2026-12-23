@@ -6,37 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Swift Package implementing LTX-2 (Lightricks Text-to-Video 2) video generation optimized for Apple Silicon using MLX. This is a port of the Python implementation at https://github.com/Acelogic/LTX-2-MLX.
 
-## Build & Test Commands
+## Build
 
-```bash
-# Build the package
-swift build
-
-# Run tests
-swift test
-
-# Run a specific test
-swift test --filter testVersion
-```
-
-## Architecture
-
-The package follows a modular design:
-
-- **Pipeline/** - `LTXPipeline` orchestrates the generation flow: text encoding → latent generation → VAE decoding → video export
-- **Models/** - Neural network components:
-  - `DiT3D` - 3D Diffusion Transformer (spatial + temporal attention)
-  - `VAE3D` - Video VAE for encoding/decoding frames to/from latent space
-  - `TextEncoder` - T5 encoder for text prompts
-- **Scheduler/** - `LTXScheduler` implements flow-matching diffusion sampling
-- **Utils/** - Video encoding (MP4) and HuggingFace model downloading
-
-## Key Dependencies
-
-- `mlx-swift` (v0.30.0+) - MLX framework for Apple Silicon ML
-- `swift-transformers` (v1.1.0+) - HuggingFace Transformers for Swift
-
-MLX products used: `MLX`, `MLXNN`, `MLXRandom`, `Transformers`
+Build the CLI with `xcodebuild` (commands in README.md). `swift build` is only for
+syntax checking: its binary fails at runtime with "metallib not found".
 
 ## Model Constraints
 
