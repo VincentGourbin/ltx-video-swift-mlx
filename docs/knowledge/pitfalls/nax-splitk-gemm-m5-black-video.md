@@ -6,6 +6,11 @@ tags: [ltx25, m5, mlx-bug, connector, nan, black-video]
 timestamp: 2026-09-06T00:00:00Z
 ---
 
+> **Workaround removed on 2026-12-23.** mlx#3810 is in every mlx-swift tag this
+> package accepts (0.33.1 and later), checked in the vendored source. Not
+> verified on M5 hardware. `LTX_NAX_WORKAROUND` no longer exists. The text
+> below describes the bug and the former workaround.
+
 Issue #69 / PR #85: on Apple M5 (macOS 27), the LTX text connector produced
 `mean=0.0, std=0.0` then `NaN`, ending in an all-black ~2 KB video. Every
 resolution and step count reproduced it; only M5-class hardware did.

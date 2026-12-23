@@ -6,6 +6,10 @@ tags: [mlx-swift, dependency-bump, m5, nax, regression]
 timestamp: 2026-09-06T00:00:00Z
 ---
 
+> **Superseded on 2026-12-23** by
+> [mlx-swift-033-bump-2026-12](mlx-swift-033-bump-2026-12.md): the divergence
+> measured here is trajectory sensitivity, not a numerical regression.
+
 Issue #69 needed [mlx#3810](https://github.com/ml-explore/mlx/pull/3810) (the
 NAX split-K GEMM dtype fix — see
 [nax-splitk-gemm-m5-black-video](../pitfalls/nax-splitk-gemm-m5-black-video.md)).

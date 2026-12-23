@@ -2,6 +2,10 @@
 
 ## 2026-12-23
 
+* **Decision**: [moved to mlx-swift 0.33.1](/docs/knowledge/decisions/mlx-swift-033-bump-2026-12.md)
+  — supersedes the September rejection. Replaying identical inputs shows bf16
+  steps agree to 2e-5; qint8 changes because 0.33.1 fixes a quantizer bug. The
+  M5 NAX workaround is removed (not verified on M5 hardware).
 * **Pitfall**: [Memory.cacheLimit = 0 disables the MLX cache](/docs/knowledge/pitfalls/cache-limit-zero-disables-the-cache.md)
   — the end-of-run "reset" wrote 0, so later runs in the same process had no
   buffer cache. The limit found before the run is now restored, also on error.
