@@ -1158,6 +1158,7 @@ public actor LTXPipeline {
         slotsOutputPath: String? = nil
     ) async throws -> VideoGenerationResult {
         try config.validate()
+        defer { LTXMemoryManager.resetCacheLimit() }
 
         let beacon = RuntimeBeacon.begin(task: "generate", model: model.rawValue)
         defer { beacon?.end() }
@@ -1682,8 +1683,6 @@ public actor LTXPipeline {
             currentStep: totalStepsForProgress, totalSteps: totalStepsForProgress, sigma: 0, phase: .exporting
         ))
 
-        LTXMemoryManager.resetCacheLimit()
-
         let generationTime = Date().timeIntervalSince(generationStart)
         LTXDebug.log("Total two-stage generation time: \(String(format: "%.1f", generationTime))s")
 
@@ -1737,6 +1736,7 @@ public actor LTXPipeline {
         onProgress: GenerationProgressCallback? = nil,
     ) async throws -> VideoGenerationResult {
         try config.validate()
+        defer { LTXMemoryManager.resetCacheLimit() }
 
         let beacon = RuntimeBeacon.begin(task: "retake", model: model.rawValue)
         defer { beacon?.end() }
@@ -2234,8 +2234,6 @@ public actor LTXPipeline {
             LTXDebug.log("Regenerated audio: \(waveform.shape)")
         }
 
-        LTXMemoryManager.resetCacheLimit()
-
         let generationTime = Date().timeIntervalSince(generationStart)
         LTXDebug.log("Total retake generation time: \(String(format: "%.1f", generationTime))s")
 
@@ -2348,6 +2346,7 @@ public actor LTXPipeline {
         onProgress: GenerationProgressCallback? = nil
     ) async throws -> VideoGenerationResult {
         try config.validate()
+        defer { LTXMemoryManager.resetCacheLimit() }
 
         let beacon = RuntimeBeacon.begin(task: "lipdub", model: model.rawValue)
         defer { beacon?.end() }
@@ -2944,7 +2943,6 @@ public actor LTXPipeline {
         )
         MLX.eval(audioWaveform)
 
-        LTXMemoryManager.resetCacheLimit()
         // Free MLX workspace buffers between runs (weights stay resident). With
         // unloadAfterUse == false nothing else clears the cache, and decode
         // buffers accumulating across consecutive segments degrade later runs.

@@ -1,5 +1,13 @@
 # Directory Update Log
 
+## 2026-12-23
+
+* **Pitfall**: [Memory.cacheLimit = 0 disables the MLX cache](/docs/knowledge/pitfalls/cache-limit-zero-disables-the-cache.md)
+  — the end-of-run "reset" wrote 0, so later runs in the same process had no
+  buffer cache. The limit found before the run is now restored, also on error.
+  Measured on chained 768x512x25 runs: no reliable speedup, same peak memory,
+  identical frames.
+
 ## 2026-09-06 (2)
 
 * **Correction**: a `/code-review` gap sweep on PR #89 (already merged) found

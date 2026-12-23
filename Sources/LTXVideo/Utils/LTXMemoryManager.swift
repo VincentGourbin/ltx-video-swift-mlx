@@ -3,6 +3,7 @@
 
 import Foundation
 @preconcurrency import MLX
+import os
 
 /// Centralized GPU memory management for the LTX-2 generation pipeline.
 ///
@@ -58,6 +59,10 @@ public enum LTXMemoryManager {
 
     // MARK: - Phase-Based Cache Limits
 
+    /// The process-wide cache limit found before the first phase override, held
+    /// until ``resetCacheLimit()`` puts it back. `nil` = no override in effect.
+    private static let savedCacheLimit = OSAllocatedUnfairLock<Int?>(initialState: nil)
+
     /// Pipeline phases with recommended cache limits
     enum Phase {
         case textEncoding
@@ -65,13 +70,14 @@ public enum LTXMemoryManager {
         case vaeDecode
         case idle
 
-        /// Recommended cache limit in bytes for this phase
-        var recommendedCacheLimit: Int {
+        /// Recommended cache limit in bytes for this phase, `nil` for no override.
+        /// Never use 0 to mean "default": MLX reads it as "disable the cache".
+        var recommendedCacheLimit: Int? {
             switch self {
             case .textEncoding: return 512 * 1024 * 1024    // 512MB
             case .denoising:    return 2048 * 1024 * 1024   // 2GB
             case .vaeDecode:    return 512 * 1024 * 1024    // 512MB
-            case .idle:         return 0                     // No limit (default)
+            case .idle:         return nil                   // Limit in effect before the run
             }
         }
     }
@@ -80,19 +86,26 @@ public enum LTXMemoryManager {
     ///
     /// - Parameter phase: The pipeline phase to configure for
     static func setPhase(_ phase: Phase) {
-        let limit = phase.recommendedCacheLimit
-        if limit > 0 {
-            Memory.cacheLimit = limit
-            LTXDebug.log("[MEM] Phase \(phase): cache limit set to \(limit / (1024*1024))MB")
-        } else {
-            // Reset to default (no explicit limit)
-            Memory.cacheLimit = 0
-            LTXDebug.log("[MEM] Phase \(phase): cache limit reset to default")
+        guard let limit = phase.recommendedCacheLimit else {
+            resetCacheLimit()
+            return
         }
+        savedCacheLimit.withLock { saved in
+            if saved == nil { saved = Memory.cacheLimit }
+            Memory.cacheLimit = limit
+        }
+        LTXDebug.log("[MEM] Phase \(phase): cache limit set to \(limit / (1024*1024))MB")
     }
 
-    /// Reset cache limit to default
+    /// Put back the cache limit that was in effect before the pipeline changed it
+    ///
+    /// The limit is process-wide, so it belongs to the host app and to any other
+    /// MLX model it runs. Does nothing when no phase limit is in effect.
     public static func resetCacheLimit() {
-        Memory.cacheLimit = 0
+        savedCacheLimit.withLock { saved in
+            guard let limit = saved else { return }
+            Memory.cacheLimit = limit
+            saved = nil
+        }
     }
 }
