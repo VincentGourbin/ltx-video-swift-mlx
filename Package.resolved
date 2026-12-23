@@ -1,5 +1,5 @@
 {
-  "originHash" : "c307ea529e15ccd5f250c41d88d63ac42aba90d2ddb09de860e9e61b79d14860",
+  "originHash" : "701a4c661da6baf0d9be5e05e0b59a8a438eef60030a184e44584666c849445a",
   "pins" : [
     {
       "identity" : "eventsource",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/VincentGourbin/gemma-4-swift-mlx",
       "state" : {
-        "revision" : "595be7cce018461b8af73d06b6e31c97de31b748",
-        "version" : "1.5.0"
+        "revision" : "ddc49fb3d07d96c4c2c96bfba24c06520cbfaf1d",
+        "version" : "1.10.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ml-explore/mlx-swift",
       "state" : {
-        "revision" : "0bb916c67f4b9e5c682cbe02a42c701c93ab5021",
-        "version" : "0.31.6"
+        "revision" : "4838dd67987ffb10bfa75005cdf5f8766171d3e8",
+        "version" : "0.33.1"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ml-explore/mlx-swift-lm",
       "state" : {
-        "branch" : "main",
-        "revision" : "702e5a0eaf990e1f6d3db2b6e7d8872858a44055"
+        "revision" : "ca661dc6885f8603e911746838b60d312439a368",
+        "version" : "3.33.0"
       }
     },
     {
@@ -105,8 +105,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/VincentGourbin/swift-mlx-profiler",
       "state" : {
-        "revision" : "b2a83b36a24b2e252573369644259a648fbaf18a",
-        "version" : "1.4.0"
+        "revision" : "bfe71d834b02e19ec685122e260059bc1e9204dc",
+        "version" : "1.5.1"
       }
     },
     {
