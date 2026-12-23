@@ -46,4 +46,4 @@ description.
 - Use MLX lazy evaluation to minimize memory usage
 - The Python reference uses JAX-style operations; MLX has similar APIs
 - Target platform: macOS 26.3+ (Tahoe, Apple Silicon)
-- Reference: INSTRUCTIONS.md contains detailed API signatures and implementation guidance
+- INSTRUCTIONS.md is the original porting plan, kept for history: its file names, models and signatures no longer match the code

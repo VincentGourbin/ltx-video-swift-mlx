@@ -1,5 +1,9 @@
 # LTX-Video-Swift-MLX
 
+> **Historical document.** This is the original porting plan. The architecture, models (`DiT3D`, T5, `ltx-video-2b-*`)
+> and API signatures below do not describe the current code: see [README.md](README.md),
+> [CLAUDE.md](CLAUDE.md) and [docs/knowledge](docs/knowledge/index.md).
+
 ## Overview
 
 This Swift Package provides MLX-based video generation using the LTX-2 (Lightricks Text-to-Video 2) model, optimized for Apple Silicon.
