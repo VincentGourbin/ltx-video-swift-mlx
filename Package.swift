@@ -19,8 +19,10 @@ let package = Package(
             targets: ["LTXVideoCLI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ml-explore/mlx-swift", from: "0.31.6"),
-        .package(url: "https://github.com/ml-explore/mlx-swift-lm", branch: "main"),
+        // Not lower: 0.33.0 still has the affine quantizer bug that changes qint8/int4 weights
+        // (docs/knowledge/decisions/mlx-swift-033-bump-2026-12.md).
+        .package(url: "https://github.com/ml-explore/mlx-swift", .upToNextMinor(from: "0.33.1")),
+        .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMinor(from: "3.33.0")),
         .package(url: "https://github.com/huggingface/swift-transformers", from: "1.3.3"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
         .package(url: "https://github.com/VincentGourbin/swift-mlx-profiler", from: "1.4.0"),

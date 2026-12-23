@@ -602,22 +602,6 @@ class Embeddings1DConnector: Module {
         var x = hiddenStates
         var mask = attentionMask
 
-        // M5/macOS-26.2+-only workaround for mlx#3797 (see
-        // MLXNAXSplitKWorkaround): this connector's feed-forward down
-        // projection sits exactly on the buggy kernel's dispatch threshold.
-        // Casting to float32 makes the input match the split-K accumulator's
-        // hardcoded float32 dtype, sidestepping the mismatch. Every other
-        // machine keeps the exact bf16 path `ConnectorParityTests` measures.
-        // The cast is applied once, here — `replacePaddedWithLearnableRegisters`
-        // below derives its own output dtype from `hiddenStates.dtype` (already
-        // float32 at that point on affected hardware), and MLX's automatic
-        // dtype promotion (bf16 × float32 → float32) carries it through the
-        // rest of this function, so a second cast after that call would be a
-        // provable no-op, not additional safety.
-        if MLXNAXSplitKWorkaround.isAffectedHardware {
-            x = x.asType(.float32)
-        }
-
         // Replace padded positions with learnable registers (in original dtype)
         if let m = mask {
             let (newX, _) = try replacePaddedWithLearnableRegisters(
@@ -638,17 +622,6 @@ class Embeddings1DConnector: Module {
         // Python connector uses numpy float64 for frequency computation, so we use doublePrecision=true
         // This produces cos/sin of shape (1, H, T, D//2) for per-head application
         // Cast to bf16 to match Python's behavior (Python computes in f64→f32→bf16)
-        //
-        // `inputDtype` is the dtype captured at the top of this function,
-        // before the NAX workaround above may have widened `x` to float32 —
-        // so cos/sin stay at the *original* (typically bf16) precision even
-        // on affected hardware, deliberately: matching the Python reference
-        // exactly matters here, and `applySplitRotaryEmb` (LTXRoPE.swift)
-        // upcasts both its input and these to float32 for the rotation math
-        // regardless, same as it always has. This is not the same as `x`
-        // itself running in float32 for the down-projection GEMM below —
-        // don't read this file as "everything is float32 on affected
-        // hardware", only the one GEMM the workaround targets is.
         var freqsCis = precomputeFreqsCis(
             indicesGrid: indicesGrid,
             dim: innerDim,
@@ -670,17 +643,6 @@ class Embeddings1DConnector: Module {
         x = MLXFast.rmsNorm(x, weight: normWeight, eps: normEps)
 
         let outMask = mask ?? MLXArray.zeros([x.dim(0), 1, 1, x.dim(1)])
-
-        // Restore the caller's dtype. On affected hardware `x` was widened to
-        // float32 above (NAX workaround); every sibling function in this file
-        // (normAndConcatPaddedBatch, normAndConcatPerTokenRMS) casts back to
-        // inputDtype before returning, and callers downstream of this one
-        // (VideoGemmaTextEncoderModel, LTXDurationHead, and the training loop's
-        // cached embeddings) rely on that contract — some of them, unlike the
-        // main generation pipeline, have no defensive re-cast of their own. A
-        // no-op (via MLXArray.asType's dtype-match short-circuit) whenever the
-        // workaround didn't fire, so this doesn't affect unaffected hardware.
-        x = x.asType(inputDtype)
 
         return (x, outMask)
     }

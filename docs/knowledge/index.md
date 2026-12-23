@@ -33,7 +33,8 @@ or re-litigated.
 * [LipDub segment continuation anchors on the tail latent](decisions/lipdub-continuation-anchor.md) - position 0 + overlap-and-trim; measured seam PSNR 17.4 → 24.6 dB
 * [The LTX-2.5 prompt enhancer is a second Gemma, and the caller may supply it](decisions/prompt-enhancer-source.md) - encode-only bundled encoder forces a separate E2B-it; bf16 default (10.24 GB), 6-bit and a caller-supplied root opt-in
 * [A retake picks its stream with a modality](decisions/retake-modality-frozen-stream.md) - freezing is a σ = 0 timestep, not a strength of zero; .audioOnly re-muxes the source picture instead of decoding it
-* [Bumping mlx-swift to main was rejected](decisions/mlx-swift-main-bump-rejected-2026-09.md) - needed for the NAX split-K GEMM fix, but changes generation output ~20-28% on hardware that bug can't even reach; shipped a hardware-gated workaround instead
+* [Moved to mlx-swift 0.33.1](decisions/mlx-swift-033-bump-2026-12.md) - supersedes the September rejection: with identical inputs bf16 steps agree to 2e-5, and qint8 changes because of an upstream quantizer fix
+* (superseded) [Bumping mlx-swift to main was rejected](decisions/mlx-swift-main-bump-rejected-2026-09.md) - needed for the NAX split-K GEMM fix, but changes generation output ~20-28% on hardware that bug can't even reach; shipped a hardware-gated workaround instead
 
 # Pitfalls
 
@@ -71,7 +72,7 @@ or re-litigated.
 * [The duration head must see audio connector tokens, not just video](pitfalls/duration-head-needs-audio-tokens.md) - `--frames auto` fed it video tokens only; upstream always builds the audio connector too, and the gap was a >6x prediction difference on the same prompt
 * [A quantized transformer load first materialised the entire bf16 checkpoint](pitfalls/quantized-load-materialised-full-bf16.md) - issue #86's GPU timeout; one combined eval() forced ~54 GB peak before quantization could shrink anything, fixed by per-block eval + dropping the source dict early (~37 GB after)
 * [Quantizing the Gemma 4 text encoder adds memory instead of saving it](pitfalls/gemma4-quantize-does-not-release-bf16.md) - measured additive not replacing (bf16 ~22.7 GB, int4 ~29.1 GB); independent of eval ordering, chunking granularity, or reference lifetime — root cause is outside this repo (mlx-swift-lm's SwitchLinear or mlx-swift's quantize())
-* [The text connector goes NaN on M5/macOS 26.2+](pitfalls/nax-splitk-gemm-m5-black-video.md) - mlx#3797: the NAX split-K GEMM templates on the accumulator's hardcoded float32 dtype instead of the input's; worked around with a hardware-gated float32 cast rather than bumping mlx-swift, which changes output ~20-28% on unaffected hardware too
+* [The text connector goes NaN on M5/macOS 26.2+](pitfalls/nax-splitk-gemm-m5-black-video.md) - mlx#3797: the NAX split-K GEMM templates on the accumulator's hardcoded float32 dtype instead of the input's; fixed upstream, workaround removed with the move to mlx-swift 0.33 (not verified on M5)
 * [cacheLimit = 0 disables the MLX cache](pitfalls/cache-limit-zero-disables-the-cache.md) - the end-of-run "reset to default" left every later run in the process, and any other MLX model, without a buffer cache
 
 # Investigations
