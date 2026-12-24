@@ -725,12 +725,11 @@ public actor LTXPipeline {
             LTXDebug.log("[TIME] Mixed precision quantization: \(String(format: "%.1f", Date().timeIntervalSince(stepStart)))s")
         } else if quantization.transformer.needsQuantization {
             stepStart = Date()
-            let bits = quantization.transformer.bits
             let groupSize = quantization.transformer.groupSize
             let mode = quantization.transformer.quantizationMode
             LTXDebug.log("Quantizing transformer to \(quantization.transformer.rawValue) (groupSize=\(groupSize), mode=\(mode))...")
             progressCallback?(DownloadProgress(progress: 0.6, message: "Quantizing transformer to \(quantization.transformer.displayName)..."))
-            quantize(model: transformer!, groupSize: groupSize, bits: bits, mode: mode)
+            quantizeTransformerBlocks(of: transformer!, with: quantization.transformer)
             evalParametersPerBlock(transformer!)
             Memory.clearCache()
             LTXDebug.log("[TIME] Transformer quantization: \(String(format: "%.1f", Date().timeIntervalSince(stepStart)))s")
@@ -914,7 +913,7 @@ public actor LTXPipeline {
         } else if quantization.transformer.needsQuantization {
             let q = quantization.transformer
             LTXDebug.log("Quantizing LTX2 transformer to \(q.displayName)...")
-            quantize(model: ltx2, groupSize: q.groupSize, bits: q.bits, mode: q.quantizationMode)
+            quantizeTransformerBlocks(of: ltx2, with: q)
             evalParametersPerBlock(ltx2)
             Memory.clearCache()
         }

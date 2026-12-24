@@ -34,6 +34,7 @@ or re-litigated.
 * [The LTX-2.5 prompt enhancer is a second Gemma, and the caller may supply it](decisions/prompt-enhancer-source.md) - encode-only bundled encoder forces a separate E2B-it; bf16 default (10.24 GB), 6-bit and a caller-supplied root opt-in
 * [A retake picks its stream with a modality](decisions/retake-modality-frozen-stream.md) - freezing is a σ = 0 timestep, not a strength of zero; .audioOnly re-muxes the source picture instead of decoding it
 * [Moved to mlx-swift 0.33.1](decisions/mlx-swift-033-bump-2026-12.md) - supersedes the September rejection: with identical inputs bf16 steps agree to 2e-5, and qint8 changes because of an upstream quantizer fix
+* [qint8 and int4 quantize the transformer blocks only](decisions/quantize-transformer-blocks-only.md) - the layers outside the blocks stay in bf16: 10-40 % less per-step error in qint8, 8-17 % in int4, for 0.2-0.3 GB
 * (superseded) [Bumping mlx-swift to main was rejected](decisions/mlx-swift-main-bump-rejected-2026-09.md) - needed for the NAX split-K GEMM fix, but changes generation output ~20-28% on hardware that bug can't even reach; shipped a hardware-gated workaround instead
 
 # Pitfalls
