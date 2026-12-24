@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+* **Decision**: [qint8 and int4 quantize the transformer blocks only](/docs/knowledge/decisions/quantize-transformer-blocks-only.md)
+  — 10-40 % less per-step error against bf16 in qint8, 8-17 % in int4, for
+  0.2-0.3 GB.
 * **Decision**: [moved to mlx-swift 0.33.1](/docs/knowledge/decisions/mlx-swift-033-bump-2026-12.md)
   — supersedes the September rejection. Replaying identical inputs shows bf16
   steps agree to 2e-5; qint8 changes because 0.33.1 fixes a quantizer bug. The

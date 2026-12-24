@@ -9,8 +9,10 @@ import MLXNN
 
 /// Quantization options for the LTX-2 transformer.
 ///
-/// On-the-fly quantization replaces all `Linear` layers with `QuantizedLinear`
-/// after weight loading, reducing memory usage at the cost of some quality.
+/// On-the-fly quantization replaces the `Linear` layers of the transformer blocks
+/// with `QuantizedLinear` after weight loading, reducing memory usage at the cost
+/// of some quality. The layers outside the blocks stay in bf16, see
+/// ``quantizeTransformerBlocks(of:with:)``.
 ///
 /// ## Memory estimates (LTX-2 transformer only)
 /// | Option | Bits | Transformer RAM | Format |
@@ -95,6 +97,22 @@ public enum TransformerQuantization: String, CaseIterable, Sendable {
         case .int4, .nvfp4: return 0.25
         }
     }
+}
+
+/// Quantize the transformer blocks and leave every other layer in bf16.
+///
+/// The layers outside the blocks (patch projections, output projection and the
+/// AdaLN timestep embeddings) are ~2 % of the weights, but every block depends on
+/// them. Keeping them costs 0.2-0.3 GB and lowers the error at each denoising step
+/// (docs/knowledge/decisions/quantize-transformer-blocks-only.md).
+func quantizeTransformerBlocks(of model: Module, with quantization: TransformerQuantization) {
+    quantize(
+        model: model,
+        groupSize: quantization.groupSize,
+        bits: quantization.bits,
+        mode: quantization.quantizationMode,
+        filter: { path, _ in path.hasPrefix("transformer_blocks.") }
+    )
 }
 
 // MARK: - Combined Configuration
