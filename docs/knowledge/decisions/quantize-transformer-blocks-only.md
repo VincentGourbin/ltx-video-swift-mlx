@@ -30,6 +30,10 @@ speed difference stood out from the variation between identical runs.
 Keeping only the first timestep layer (`emb.linear_1`) was also tried, on seed
 42. At 768x512 it gains almost nothing (2.70 to 2.66 % in qint8).
 
+With audio (512x512x73, a spoken sentence, seed 42), the new setting gives clean
+frames and a normal sound level in qint8 (-20.9 dBFS RMS) and int4 (-21.5,
+against -20.5 with the old setting). The speech itself was not scored.
+
 # Not covered
 
 The error of the audio stream, LTX-2.3, `dev`, LoRA training, and whether the
